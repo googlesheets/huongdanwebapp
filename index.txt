@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebApp UI Guide — Hướng Dẫn Thành Phần Giao Diện Tương Tác</title>
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-border: #1e293b;
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-active: #eff6ff;
+      --bg-canvas: #f1f5f9;
+      --bg-input: #f8fafc;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+      --teal: #0d9488;
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --sidebar-bg: #020617;
+      --sidebar-hover: #1e293b;
+      --sidebar-border: #1e293b;
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-active: #172554;
+      --bg-canvas: #0f172a;
+      --bg-input: #1e293b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 268px;
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.22s ease;
+      border-right: 1px solid var(--sidebar-border);
+      z-index: 20;
+    }
+
+    .sidebar.collapsed { width: 72px; }
+
+    .sb-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff; font-weight: 800; font-size: 14px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-name { font-weight: 800; font-size: 15px; color: #fff; }
+
+    .sidebar.collapsed .brand-name,
+    .sidebar.collapsed .sb-group-title,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .sb-footer-text { display: none; }
+
+    .collapse-btn {
+      background: #1e293b; border: 1px solid #334155; color: #94a3b8;
+      width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .collapse-btn:hover { background: #334155; color: #fff; }
+
+    .sb-nav { flex: 1; overflow-y: auto; padding: 10px; }
+    .sb-nav::-webkit-scrollbar { width: 5px; }
+    .sb-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+    .sb-group-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: #64748b; padding: 12px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 11px; border-radius: 8px; cursor: pointer;
+      font-size: 13.5px; font-weight: 500; color: #cbd5e1;
+      margin-bottom: 3px; transition: background 0.15s, color 0.15s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active {
+      background: var(--primary); color: #fff; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+    .nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge {
+      font-size: 10px; font-weight: 700;
+      background: rgba(255,255,255,0.14); padding: 2px 7px; border-radius: 999px;
+    }
+
+    .sb-footer {
+      padding: 12px 14px; border-top: 1px solid var(--sidebar-border);
+      display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2);
+    }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #38bdf8; color: #0f172a; font-weight: 800; font-size: 12px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .sb-footer-text { font-size: 11.5px; line-height: 1.35; }
+    .sb-footer-text strong { display: block; color: #fff; font-size: 12.5px; }
+    .sb-footer-text span { color: #64748b; }
+
+    /* ================= MAIN SHELL ================= */
+    .main-shell { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      height: 60px; background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      font-size: 13px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .breadcrumb strong { color: var(--primary); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .search-box { position: relative; width: 210px; }
+    .search-box input {
+      width: 100%; padding: 7px 12px 7px 31px;
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      font-size: 13px; background: var(--bg-input); color: var(--text-main);
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    .search-box span {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      font-size: 13px; color: #94a3b8;
+    }
+
+    .btn {
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-main);
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.96); border-color: var(--primary); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn.warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ================= WORKSPACE ================= */
+    .workspace {
+      flex: 1; padding: 18px 24px 24px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .topic-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .topic-badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); margin-bottom: 5px;
+    }
+    .topic-header h1 { font-size: 22px; font-weight: 800; color: var(--text-main); }
+    .topic-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .split-stage {
+      display: grid; grid-template-columns: 0.96fr 1.16fr;
+      gap: 20px; flex: 1; min-height: 430px;
+    }
+
+    /* Left Cards */
+    .cards-panel { display: flex; flex-direction: column; gap: 10px; }
+    .panel-hint {
+      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .guide-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 13px 16px;
+      cursor: pointer; transition: all 0.18s ease; position: relative;
+      box-shadow: var(--shadow-card);
+    }
+    .guide-card.green { border-left-color: var(--success); }
+    .guide-card.amber { border-left-color: var(--warning); }
+    .guide-card.red { border-left-color: var(--danger); }
+    .guide-card.purple { border-left-color: var(--purple); }
+    .guide-card.teal { border-left-color: var(--teal); }
+
+    .guide-card:hover { transform: translateX(3px); border-color: var(--primary); }
+    .guide-card.active {
+      background: var(--bg-card-active);
+      border-color: var(--primary);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.2);
+      transform: translateX(5px);
+    }
+    .guide-card.active::after {
+      content: 'Đang sáng →';
+      position: absolute; top: 12px; right: 12px;
+      font-size: 10.5px; font-weight: 700;
+      background: var(--primary); color: #fff;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    .guide-card h3 {
+      font-size: 14.5px; font-weight: 700; margin-bottom: 4px;
+      padding-right: 84px; color: var(--text-main);
+    }
+    .guide-card p { font-size: 13px; line-height: 1.48; color: var(--text-muted); }
+
+    /* Right Visual Stage */
+    .visual-panel {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px 18px;
+      display: flex; flex-direction: column; box-shadow: var(--shadow-card);
+    }
+
+    .stage-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+
+    .stage-status { font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .stage-status.lit { color: var(--primary); }
+    .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .stage-status.lit .dot-pulse { background: var(--primary); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25); }
+
+    .svg-canvas {
+      flex: 1; background: var(--bg-canvas);
+      border: 1px dashed var(--border-strong); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; justify-content: center;
+      min-height: 330px; position: relative; overflow: hidden;
+    }
+    .svg-canvas svg { width: 100%; max-height: 395px; height: auto; display: block; }
+
+    /* Highlight interaction */
+    .interactive-svg .hl-part { transition: opacity 0.24s ease, filter 0.24s ease; cursor: pointer; }
+    .interactive-svg .hl-part:hover { filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.4)); }
+    .interactive-svg.has-focus .hl-part { opacity: 0.16; filter: grayscale(0.6); }
+    .interactive-svg.has-focus .hl-part.is-lit {
+      opacity: 1; filter: drop-shadow(0 0 11px rgba(59, 130, 246, 0.72));
+    }
+
+    /* Live Demo Sandbox Bar */
+    .demo-bar {
+      margin-top: 12px; padding: 10px 12px;
+      border-radius: 10px; background: var(--primary-soft);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .demo-bar-title { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .demo-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .stage-footer {
+      margin-top: 10px; display: flex; align-items: center;
+      justify-content: space-between; font-size: 11.5px; color: var(--text-muted);
+    }
+    .kbd {
+      background: var(--bg-canvas); border: 1px solid var(--border-strong);
+      border-radius: 4px; padding: 1px 5px; font-size: 10.5px; font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ================= LIVE DEMO OVERLAYS ================= */
+    /* Toast Container */
+    .toast-container {
+      position: fixed; bottom: 22px; right: 22px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 9999;
+      pointer-events: none;
+    }
+    .live-toast {
+      pointer-events: auto;
+      min-width: 310px; max-width: 370px;
+      background: var(--bg-surface); color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-left: 5px solid var(--success);
+      border-radius: 10px; padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.22);
+      display: flex; align-items: flex-start; gap: 10px;
+      animation: slideInRight 0.22s ease;
+    }
+    .live-toast.warning { border-left-color: var(--warning); }
+    .live-toast.error { border-left-color: var(--danger); }
+    .live-toast-icon { font-size: 17px; line-height: 1.2; }
+    .live-toast-body { flex: 1; }
+    .live-toast-body strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .live-toast-body span { font-size: 12px; color: var(--text-muted); }
+    .live-toast-close {
+      background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer;
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Real Modal */
+    .overlay-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px); z-index: 900;
+      display: none; align-items: center; justify-content: center;
+      animation: fadeOverlay 0.18s ease;
+    }
+    .overlay-backdrop.open { display: flex; }
+    @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+
+    .live-modal {
+      width: min(440px, 92vw); background: var(--bg-surface); color: var(--text-main);
+      border-radius: 14px; border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.35); overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .close-x { background: none; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 13px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input); color: var(--text-main); font-size: 13px; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Real Side Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 900; display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .live-drawer {
+      width: min(400px, 92vw); height: 100vh;
+      background: var(--bg-surface); color: var(--text-main);
+      border-left: 1px solid var(--border-strong);
+      display: flex; flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0,0,0,0.3);
+      animation: slideDrawer 0.22s ease;
+    }
+    @keyframes slideDrawer {
+      from { transform: translateX(100%); } to { transform: translateX(0); }
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Real Floating Bulk Action Bar */
+    .live-bulk-bar {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; border: 1px solid #3b82f6;
+      border-radius: 12px; padding: 10px 16px;
+      display: none; align-items: center; gap: 14px; z-index: 800;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+      animation: fadeOverlay 0.2s ease;
+    }
+    .live-bulk-bar.open { display: flex; }
+    .bulk-pill { background: #2563eb; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    /* Skeleton Overlay for live demo */
+    .skeleton-overlay {
+      position: absolute; inset: 0; background: var(--bg-surface);
+      padding: 24px; display: none; flex-direction: column; gap: 14px; z-index: 10;
+    }
+    .skeleton-overlay.show { display: flex; }
+    .skel-bar {
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--border) 25%, var(--border-strong) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; } 100% { background-position: -200% 0; }
+    }
+
+    /* Spinner */
+    .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: rotate 0.7s linear infinite;
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+
+    @media (max-width: 980px) {
+      .split-stage { grid-template-columns: 1fr; }
+      body { height: auto; overflow: auto; }
+      .sidebar { position: sticky; top: 0; height: 100vh; }
+      .search-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="brand">
+        <div class="brand-logo">UI</div>
+        <span class="brand-name">WebApp UI Guide</span>
+      </div>
+      <button class="collapse-btn" onclick="toggleSidebar()" title="Thu gọn / Mở rộng Sidebar">«</button>
+    </div>
+
+    <nav class="sb-nav" id="sidebarNav"></nav>
+
+    <div class="sb-footer">
+      <div class="sb-avatar">UX</div>
+      <div class="sb-footer-text">
+        <strong>Tài liệu học tập UI</strong>
+        <span>11 khối • Tương tác trực tiếp</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="breadcrumb" id="breadcrumb">UI Guide / <strong>Bố cục tổng thể</strong></div>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Tìm thành phần..." oninput="filterNav(this.value)" />
+        </div>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Dark</button>
+        <button class="btn" onclick="prevTopic()">← Trước</button>
+        <button class="btn primary" onclick="nextTopic()">Tiếp →</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="topic-header">
+        <div>
+          <span class="topic-badge" id="topicBadge">Khối 1</span>
+          <h1 id="topicTitle">Tiêu đề</h1>
+          <p id="topicSubtitle">Mô tả ngắn</p>
+        </div>
+      </div>
+
+      <section class="split-stage">
+        <!-- Left Panel -->
+        <div class="cards-panel">
+          <div class="panel-hint">
+            <span>👆 Chọn một mục để làm sáng trên hình bên phải</span>
+            <span id="itemCount">4 mục</span>
+          </div>
+          <div id="cardsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <!-- Right Visual Panel -->
+        <div class="visual-panel">
+          <div class="stage-bar">
+            <div class="stage-status" id="stageStatus">
+              <span class="dot-pulse"></span>
+              <span id="stageStatusText">Đang xem toàn cảnh</span>
+            </div>
+            <button class="btn" id="resetBtn" onclick="clearHighlight()" style="display:none;">✦ Hiện sáng tất cả</button>
+          </div>
+
+          <div class="svg-canvas" id="svgCanvas"></div>
+
+          <!-- Live Interactive Demo Sandbox -->
+          <div class="demo-bar" id="demoBar" style="display:none;">
+            <span class="demo-bar-title">🧪 Trải nghiệm tương tác thật:</span>
+            <div class="demo-buttons" id="demoButtons"></div>
+          </div>
+
+          <div class="stage-footer">
+            <span id="visualCaption">Minh hoạ tương tác</span>
+            <span>Phím tắt: <span class="kbd">↑</span> <span class="kbd">↓</span> chọn mục • <span class="kbd">Esc</span> hiện hết</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= LIVE DEMO OVERLAYS ================= -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Real Modal Form -->
+  <div class="overlay-backdrop" id="demoModalBackdrop" onclick="if(event.target===this) closeDemoModal()">
+    <div class="live-modal">
+      <div class="modal-head">
+        <h3>🪟 Tạo công việc mới (Modal thật)</h3>
+        <button class="close-x" onclick="closeDemoModal()">×</button>
+      </div>
+      <form onsubmit="submitDemoModal(event)">
+        <div class="modal-body">
+          <div class="field">
+            <label>Tên công việc <span style="color:#dc2626">*</span></label>
+            <input type="text" id="modalTaskName" placeholder="VD: Thiết kế trang Dashboard..." required />
+          </div>
+          <div class="field">
+            <label>Người phụ trách</label>
+            <select>
+              <option>Nguyễn Lan Anh (UI/UX)</option>
+              <option>Trần Minh Tuấn (Frontend)</option>
+              <option>Lê Quốc Bảo (PM)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mức độ ưu tiên</label>
+            <select>
+              <option>Cao — Cần hoàn thành tuần này</option>
+              <option>Trung bình</option>
+              <option>Thấp</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeDemoModal()">Huỷ</button>
+          <button type="submit" class="btn primary">Lưu công việc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Real Side Drawer -->
+  <div class="drawer-backdrop" id="demoDrawerBackdrop" onclick="if(event.target===this) closeDemoDrawer()">
+    <div class="live-drawer">
+      <div class="modal-head">
+        <h3>➡️ Chi tiết đơn #DH-204 (Drawer thật)</h3>
+        <button class="close-x" onclick="closeDemoDrawer()">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field">
+          <label>Khách hàng</label>
+          <input type="text" value="Công ty TNHH Thương mại Minh Phát" />
+        </div>
+        <div class="field">
+          <label>Trạng thái đơn</label>
+          <select>
+            <option>Đang xử lý</option>
+            <option>Hoàn tất</option>
+            <option>Chờ duyệt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Địa chỉ giao hàng</label>
+          <input type="text" value="128 Nguyễn Huệ, Quận 1, TP.HCM" />
+        </div>
+        <div class="field">
+          <label>Ghi chú nội bộ (Form dài có thanh cuộn riêng)</label>
+          <textarea rows="5">Khách hàng yêu cầu xuất hoá đơn VAT trước 16:00 và gọi xác nhận trước khi giao.</textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeDemoDrawer()">Đóng</button>
+        <button class="btn teal" onclick="closeDemoDrawer(); showToast('success','Đã cập nhật Drawer','Thông tin đơn #DH-204 đã được lưu thành công.')">Cập nhật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real Floating Bulk Action Bar -->
+  <div class="live-bulk-bar" id="demoBulkBar">
+    <span class="bulk-pill">Đã chọn 3 dòng</span>
+    <button class="btn success" onclick="closeBulkBar(); showToast('success','Đã duyệt 3 bản ghi','Trạng thái 3 mục đã chuyển sang Hoàn tất.')">✓ Duyệt tất cả</button>
+    <button class="btn" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeBulkBar(); showToast('warning','Đang tải Excel','File danh-sach-3-muc.xlsx đang được tạo...')">⬇ Xuất Excel</button>
+    <button class="btn danger" onclick="closeBulkBar(); showToast('error','Đã xoá 3 bản ghi','Bạn có thể bấm Hoàn tác trong 5 giây.')">🗑 Xoá (3)</button>
+    <button class="close-x" style="color:#94a3b8;" onclick="closeBulkBar()" title="Đóng thanh thao tác">×</button>
+  </div>
+
+  <script>
+    const TOPICS = [
+      {
+        id: 'layout',
+        group: 'Nền tảng & Điều hướng',
+        icon: '🧩',
+        navTitle: 'Bố cục tổng thể',
+        badge: 'Khối 1 • App Shell',
+        title: 'Bố Cục Tổng Thể Trang Web App',
+        subtitle: 'Khung sườn phân vùng cơ bản giúp người dùng định vị nhanh trên mọi màn hình.',
+        caption: 'Phân vùng khung sườn (App Shell) tiêu chuẩn của Web App',
+        demos: [
+          { label: '🌓 Thử đổi Dark/Light Mode', cls: '', onClick: 'toggleTheme()' },
+          { label: '↔️ Thử thu gọn Sidebar thật', cls: 'primary', onClick: 'toggleSidebar()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Thanh Topbar / Header', desc: 'Cố định phía trên (56–64px): chứa ô tìm kiếm nhanh, nút chuyển giao diện, thông báo và tài khoản.' },
+          { part: 'p2', color: 'purple', title: '2. Thanh Sidebar (Điều hướng trái)', desc: 'Cố định bên trái (220–260px), giúp chuyển nhanh giữa các phân hệ chính và có thể thu gọn.' },
+          { part: 'p3', color: 'green', title: '3. Vùng Nội Dung Chính (Workspace)', desc: 'Chiếm 75–85% diện tích: nơi hiển thị KPI Cards, Bộ lọc, Bảng dữ liệu và Form nhập liệu.' },
+          { part: 'p4', color: 'amber', title: '4. Vùng Lớp Phủ (Overlay Layer)', desc: 'Nổi lên trên cùng khi cần tương tác tức thời: Modal, Side Drawer và Toast thông báo.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="440" height="300" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <g class="hl-part" data-part="p2">
+              <rect x="10" y="10" width="115" height="300" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+              <text x="67" y="148" text-anchor="middle" font-size="13" font-weight="800" fill="#5b21b6">2. SIDEBAR</text>
+              <text x="67" y="166" text-anchor="middle" font-size="10" fill="#6d28d9">(220–260px)</text>
+            </g>
+            <g class="hl-part" data-part="p1">
+              <rect x="125" y="10" width="325" height="52" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+              <text x="287" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="#1e40af">1. TOPBAR / HEADER (56–64px)</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="135" y="72" width="305" height="228" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="287" y="160" text-anchor="middle" font-size="14" font-weight="800" fill="#166534">3. MAIN WORKSPACE</text>
+              <text x="287" y="180" text-anchor="middle" font-size="11" fill="#15803d">(Cards, Tables, Charts, Forms)</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <rect x="286" y="240" width="144" height="46" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="358" y="267" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">4. OVERLAY / TOAST</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'sidebar',
+        group: 'Nền tảng & Điều hướng',
+        icon: '📑',
+        navTitle: 'Sidebar Menu',
+        badge: 'Khối 2 • Navigation',
+        title: 'Sidebar Menu (Thanh Điều Hướng Trái)',
+        subtitle: 'Cấu trúc 4 phần rõ ràng từ Logo thương hiệu đến Chân Sidebar cố định.',
+        caption: 'Bấm từng mục bên trái để soi 4 phần của Sidebar Menu',
+        demos: [
+          { label: '« Bấm thử Thu gọn / Mở rộng Sidebar thật', cls: 'primary', onClick: 'toggleSidebar()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '① Đầu Sidebar (Sidebar Header)', desc: 'Chứa Logo, tên ứng dụng và nút thu gọn/mở rộng («) để tối ưu không gian cho bảng dữ liệu.' },
+          { part: 'p2', color: 'purple', title: '② Tiêu đề nhóm menu (Group Title)', desc: 'Chữ in hoa cỡ nhỏ, màu trung tính để phân loại nhóm chức năng (VD: TỔNG QUAN, QUẢN TRỊ).' },
+          { part: 'p3', color: 'green', title: '③ Danh sách mục chọn (Menu Items)', desc: 'Gồm Icon + Nhãn + Badge số lượng. Mục đang chọn (Active) nổi bật rõ ràng, hỗ trợ menu con.' },
+          { part: 'p4', color: 'amber', title: '④ Chân Sidebar (Sidebar Footer)', desc: 'Cố định ở đáy: hiển thị Avatar tài khoản, vai trò, Cài đặt nhanh và Đăng xuất.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 340" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="10" width="218" height="320" rx="12" fill="#0f172a"/>
+            <g class="hl-part" data-part="p1">
+              <rect x="28" y="14" width="210" height="44" rx="8" fill="#1e293b"/>
+              <circle cx="48" cy="36" r="10" fill="#3b82f6"/>
+              <text x="66" y="40" font-size="13" font-weight="700" fill="#ffffff">AcmeApp</text>
+              <rect x="206" y="26" width="22" height="20" rx="5" fill="#334155"/>
+              <text x="217" y="40" text-anchor="middle" font-size="11" fill="#e2e8f0">«</text>
+              <line x1="242" y1="36" x2="276" y2="36" stroke="#2563eb" stroke-width="2"/>
+              <rect x="276" y="22" width="164" height="28" rx="6" fill="#dbeafe"/>
+              <text x="286" y="40" font-size="11" font-weight="700" fill="#1e40af">① Đầu Sidebar (Logo)</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="34" y="67" width="90" height="18" rx="4" fill="#312e81" opacity="0.65"/>
+              <text x="40" y="79" font-size="9.5" font-weight="700" fill="#c4b5fd" letter-spacing="1">TỔNG QUAN</text>
+              <rect x="34" y="169" width="84" height="18" rx="4" fill="#312e81" opacity="0.65"/>
+              <text x="40" y="181" font-size="9.5" font-weight="700" fill="#c4b5fd" letter-spacing="1">QUẢN TRỊ</text>
+              <line x1="242" y1="77" x2="276" y2="77" stroke="#7c3aed" stroke-width="2"/>
+              <rect x="276" y="63" width="164" height="28" rx="6" fill="#ede9fe"/>
+              <text x="286" y="81" font-size="11" font-weight="700" fill="#5b21b6">② Tiêu đề nhóm menu</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="34" y="92" width="198" height="34" rx="7" fill="#2563eb"/>
+              <rect x="46" y="103" width="12" height="12" rx="3" fill="#93c5fd"/>
+              <text x="66" y="113" font-size="12" font-weight="600" fill="#ffffff">Bảng điều khiển</text>
+              <rect x="46" y="139" width="12" height="12" rx="3" fill="#64748b"/>
+              <text x="66" y="149" font-size="12" fill="#cbd5e1">Đơn hàng</text>
+              <rect x="196" y="136" width="24" height="17" rx="8" fill="#ef4444"/>
+              <text x="208" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">12</text>
+              <rect x="46" y="196" width="12" height="12" rx="3" fill="#64748b"/>
+              <text x="66" y="206" font-size="12" fill="#cbd5e1">Khách hàng  ▾</text>
+              <text x="66" y="226" font-size="11" fill="#94a3b8">• Danh sách</text>
+              <text x="66" y="244" font-size="11" fill="#94a3b8">• Phân nhóm</text>
+              <line x1="242" y1="126" x2="276" y2="126" stroke="#16a34a" stroke-width="2"/>
+              <rect x="276" y="112" width="164" height="28" rx="6" fill="#dcfce7"/>
+              <text x="286" y="130" font-size="11" font-weight="700" fill="#166534">③ Active, Badge, Sub</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <line x1="34" y1="266" x2="232" y2="266" stroke="#334155"/>
+              <rect x="34" y="276" width="198" height="44" rx="8" fill="#1e293b"/>
+              <circle cx="54" cy="298" r="12" fill="#38bdf8"/>
+              <text x="54" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">AN</text>
+              <text x="74" y="295" font-size="11.5" font-weight="600" fill="#ffffff">Nguyễn Văn An</text>
+              <text x="74" y="309" font-size="9.5" fill="#94a3b8">Admin • Đăng xuất</text>
+              <line x1="242" y1="298" x2="276" y2="298" stroke="#d97706" stroke-width="2"/>
+              <rect x="276" y="284" width="164" height="28" rx="6" fill="#fef3c7"/>
+              <text x="286" y="302" font-size="11" font-weight="700" fill="#92400e">④ Chân Sidebar (Footer)</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'tabs',
+        group: 'Nền tảng & Điều hướng',
+        icon: '🗂️',
+        navTitle: 'Breadcrumb & Tab',
+        badge: 'Khối 3 • Sub-Nav',
+        title: 'Điều Hướng Nội Bộ: Breadcrumb & Tab',
+        subtitle: 'Giúp người dùng di chuyển giữa các tầng dữ liệu và góc nhìn mà không tải lại trang.',
+        caption: 'Soi chi tiết Breadcrumb, Underline Tab có Badge và Segmented Tab',
+        items: [
+          { part: 'p1', color: '', title: '1. Breadcrumb (Đường dẫn phân cấp)', desc: 'Hiển thị vị trí trang hiện tại (Trang chủ / Dự án / Chi tiết) giúp quay ngược cấp cha chỉ với 1 lần nhấn.' },
+          { part: 'p2', color: 'green', title: '2. Underline Tab & Badge số lượng', desc: 'Chuyển nhanh giữa các nhóm nội dung cùng cấp. Tab Active có đường gạch chân đậm, kèm Badge đếm số.' },
+          { part: 'p3', color: 'purple', title: '3. Segmented Tab (Chuyển chế độ xem)', desc: 'Biến thể dạng viên thuốc (Pill) dùng để đổi góc nhìn dữ liệu (VD: Dạng bảng ↔ Kanban).' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="16" width="428" height="288" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+            <g class="hl-part" data-part="p1">
+              <rect x="28" y="28" width="404" height="32" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="40" y="48" font-size="11.5" fill="#64748b">Trang chủ  /  Dự án  /</text>
+              <text x="160" y="48" font-size="11.5" font-weight="700" fill="#2563eb">Website Bán Hàng</text>
+              <rect x="336" y="34" width="88" height="20" rx="5" fill="#2563eb"/>
+              <text x="380" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Breadcrumb</text>
+            </g>
+            <text x="36" y="88" font-size="18" font-weight="800" fill="#0f172a">Chi tiết Dự án #PRJ-042</text>
+            <g class="hl-part" data-part="p2">
+              <rect x="28" y="102" width="404" height="38" rx="6" fill="#f0fdf4" stroke="#bbf7d0"/>
+              <line x1="36" y1="134" x2="424" y2="134" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="44" y="123" font-size="12.5" font-weight="700" fill="#2563eb">Tổng quan</text>
+              <rect x="38" y="132" width="76" height="3.5" rx="2" fill="#2563eb"/>
+              <text x="136" y="123" font-size="12.5" font-weight="600" fill="#475569">Công việc</text>
+              <rect x="200" y="111" width="24" height="16" rx="8" fill="#16a34a"/>
+              <text x="212" y="123" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">18</text>
+              <text x="244" y="123" font-size="12.5" font-weight="600" fill="#64748b">Thành viên</text>
+              <text x="330" y="123" font-size="12.5" font-weight="600" fill="#64748b">Tệp tin</text>
+            </g>
+            <rect x="36" y="154" width="388" height="130" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+            <rect x="52" y="170" width="160" height="11" rx="4" fill="#cbd5e1"/>
+            <rect x="52" y="190" width="340" height="9" rx="4" fill="#e2e8f0"/>
+            <g class="hl-part" data-part="p3">
+              <rect x="46" y="218" width="368" height="52" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+              <rect x="56" y="227" width="180" height="34" rx="8" fill="#ddd6fe"/>
+              <rect x="60" y="231" width="84" height="26" rx="6" fill="#ffffff"/>
+              <text x="102" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">Dạng bảng</text>
+              <text x="188" y="248" text-anchor="middle" font-size="11" font-weight="600" fill="#6d28d9">Kanban</text>
+              <text x="248" y="248" font-size="11" font-weight="700" fill="#5b21b6">← Segmented Tab</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'inputs',
+        group: 'Biểu mẫu & Phản hồi',
+        icon: '⌨️',
+        navTitle: 'Input & Form Controls',
+        badge: 'Khối 4 • Data Entry',
+        title: 'Thành Phần Nhập Liệu (Input & Controls)',
+        subtitle: 'Các thành phần thu thập dữ liệu chuẩn xác kèm phản hồi kiểm tra lỗi tức thì.',
+        caption: 'Soi từng nhóm điều khiển nhập liệu và trạng thái báo lỗi',
+        demos: [
+          { label: '📝 Mở Form nhập liệu thật (Modal)', cls: 'primary', onClick: 'openDemoModal()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Text Input (Focus) & Select Dropdown', desc: 'Nhãn rõ ràng phía trên, dấu * bắt buộc, viền xanh khi Focus và Dropdown chọn giá trị chuẩn hoá.' },
+          { part: 'p2', color: 'red', title: '2. Kiểm tra hợp lệ (Validation Error)', desc: 'Đổi viền & nền sang tông đỏ kèm câu hướng dẫn sửa lỗi cụ thể ngay sát dưới ô nhập.' },
+          { part: 'p3', color: 'purple', title: '3. Checkbox & Radio Button', desc: 'Checkbox cho phép chọn nhiều mục độc lập; Radio chỉ cho phép chọn duy nhất 1 phương án.' },
+          { part: 'p4', color: 'green', title: '4. Toggle Switch (Công tắc gạt)', desc: 'Dùng cho cài đặt Bật / Tắt có hiệu lực ngay lập tức mà không cần bấm nút Lưu.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="10" width="428" height="310" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+            <g class="hl-part" data-part="p1">
+              <rect x="26" y="18" width="408" height="72" rx="8" fill="#f8fafc" stroke="#bfdbfe"/>
+              <text x="38" y="38" font-size="11.5" font-weight="700" fill="#1e293b">Họ và tên <tspan fill="#dc2626">*</tspan></text>
+              <rect x="38" y="46" width="184" height="34" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+              <text x="50" y="67" font-size="12" fill="#0f172a">Trần Minh Tuấn|</text>
+              <text x="238" y="38" font-size="11.5" font-weight="700" fill="#1e293b">Phòng ban (Select)</text>
+              <rect x="238" y="46" width="184" height="34" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="250" y="67" font-size="12" fill="#334155">Thiết kế UI/UX</text>
+              <text x="404" y="67" font-size="11" fill="#64748b">▼</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="26" y="98" width="408" height="78" rx="8" fill="#fff5f5" stroke="#fecaca"/>
+              <text x="38" y="116" font-size="11.5" font-weight="700" fill="#1e293b">Email công việc <tspan fill="#dc2626">*</tspan></text>
+              <rect x="38" y="123" width="384" height="32" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+              <text x="50" y="143" font-size="12" fill="#991b1b">tuan.tran@company</text>
+              <text x="38" y="169" font-size="10.5" font-weight="700" fill="#dc2626">⚠ Định dạng email chưa hợp lệ (thiếu .com / .vn)</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="26" y="186" width="408" height="78" rx="8" fill="#faf5ff" stroke="#ddd6fe"/>
+              <text x="38" y="206" font-size="11.5" font-weight="700" fill="#5b21b6">Checkbox (Chọn nhiều)</text>
+              <rect x="38" y="216" width="16" height="16" rx="4" fill="#2563eb"/>
+              <text x="46" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">✓</text>
+              <text x="62" y="228" font-size="11.5" fill="#334155">Xem báo cáo</text>
+              <rect x="38" y="240" width="16" height="16" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="62" y="252" font-size="11.5" fill="#334155">Xuất Excel</text>
+              <text x="238" y="206" font-size="11.5" font-weight="700" fill="#5b21b6">Radio (Chọn một)</text>
+              <circle cx="246" cy="224" r="8" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+              <circle cx="246" cy="224" r="4" fill="#2563eb"/>
+              <text x="262" y="228" font-size="11.5" fill="#334155">Công khai</text>
+              <circle cx="246" cy="248" r="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="262" y="252" font-size="11.5" fill="#334155">Nội bộ nhóm</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <rect x="26" y="274" width="408" height="36" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+              <text x="42" y="296" font-size="11.5" font-weight="700" fill="#166534">Tự động gửi thông báo (Toggle Switch)</text>
+              <rect x="376" y="282" width="42" height="20" rx="10" fill="#16a34a"/>
+              <circle cx="408" cy="292" r="7.5" fill="#ffffff"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'modals',
+        group: 'Biểu mẫu & Phản hồi',
+        icon: '🪟',
+        navTitle: 'Modal Form & Drawer',
+        badge: 'Khối 5 • Overlay',
+        title: 'Cửa Sổ Tương Tác: Modal Form & Side Drawer',
+        subtitle: 'So sánh trực quan và bấm trải nghiệm thử Modal & Side Drawer thật ngay bên dưới.',
+        caption: 'Bấm từng mục để so sánh hoặc nhấn nút dùng thử Modal / Drawer thật',
+        demos: [
+          { label: '🪟 Mở Modal Form thật', cls: 'primary', onClick: 'openDemoModal()' },
+          { label: '➡️ Mở Side Drawer thật', cls: 'teal', onClick: 'openDemoDrawer()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Modal Form (Hộp thoại giữa màn hình)', desc: 'Gồm 3 phần: Header (Tiêu đề + ×), Body (2–6 ô nhập ngắn) và Footer (Huỷ / Lưu). Dùng cho tạo mới nhanh.' },
+          { part: 'p2', color: 'teal', title: '2. Side Drawer (Ngăn kéo trượt cạnh phải)', desc: 'Cao hết màn hình, có thanh cuộn riêng. Lý tưởng cho form dài (&gt;6 trường) hoặc xem chi tiết dòng bảng.' },
+          { part: 'p3', color: 'amber', title: '3. Lớp phủ mờ nền (Backdrop Overlay)', desc: 'Tạo lớp tối mờ (40–60%) khoá thao tác nền, hỗ trợ nhấn ESC hoặc bấm ra ngoài để đóng.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg">
+            <g class="hl-part" data-part="p3">
+              <rect x="10" y="10" width="214" height="310" rx="10" fill="#334155"/>
+              <rect x="236" y="10" width="214" height="310" rx="10" fill="#334155"/>
+              <rect x="246" y="52" width="58" height="254" rx="6" fill="#475569" opacity="0.65"/>
+              <text x="117" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fde68a">Backdrop tối mờ (40–60%)</text>
+              <text x="343" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fde68a">Backdrop giữ ngữ cảnh bảng</text>
+            </g>
+            <g class="hl-part" data-part="p1">
+              <rect x="26" y="56" width="182" height="224" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+              <text x="40" y="80" font-size="12" font-weight="800" fill="#0f172a">A. Modal Form</text>
+              <text x="190" y="80" font-size="14" fill="#94a3b8">×</text>
+              <line x1="26" y1="92" x2="208" y2="92" stroke="#e2e8f0"/>
+              <text x="40" y="112" font-size="10" font-weight="700" fill="#475569">Tên công việc *</text>
+              <rect x="40" y="118" width="154" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="40" y="162" font-size="10" font-weight="700" fill="#475569">Người phụ trách</text>
+              <rect x="40" y="168" width="154" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+              <line x1="26" y1="232" x2="208" y2="232" stroke="#e2e8f0"/>
+              <rect x="88" y="244" width="48" height="26" rx="5" fill="#fff" stroke="#cbd5e1"/>
+              <text x="112" y="261" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Huỷ</text>
+              <rect x="142" y="244" width="52" height="26" rx="5" fill="#2563eb"/>
+              <text x="168" y="261" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Lưu</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="310" y="46" width="140" height="274" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+              <text x="322" y="70" font-size="11.5" font-weight="800" fill="#0f766e">B. Side Drawer</text>
+              <text x="434" y="70" font-size="14" fill="#94a3b8">×</text>
+              <line x1="310" y1="82" x2="450" y2="82" stroke="#e2e8f0"/>
+              <rect x="322" y="96" width="112" height="22" rx="4" fill="#f1f5f9"/>
+              <rect x="322" y="128" width="112" height="22" rx="4" fill="#f1f5f9"/>
+              <rect x="322" y="160" width="112" height="22" rx="4" fill="#f1f5f9"/>
+              <rect x="322" y="192" width="112" height="44" rx="4" fill="#f1f5f9"/>
+              <rect x="441" y="94" width="4" height="72" rx="2" fill="#94a3b8"/>
+              <line x1="310" y1="274" x2="450" y2="274" stroke="#e2e8f0"/>
+              <rect x="376" y="284" width="62" height="26" rx="5" fill="#0d9488"/>
+              <text x="407" y="301" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Cập nhật</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'notifications',
+        group: 'Biểu mẫu & Phản hồi',
+        icon: '🔔',
+        navTitle: 'Thông báo (Toast & Alert)',
+        badge: 'Khối 6 • Feedback',
+        title: 'Hệ Thống Thông Báo: Toast & Inline Alert',
+        subtitle: 'Phản hồi kết quả thao tác tức thì — bấm thử các nút bên dưới để xem Toast thật bật ở góc phải.',
+        caption: 'Chọn mục bên trái để soi hoặc bấm nút thử bật Toast thật',
+        demos: [
+          { label: '✅ Bật Toast Thành công', cls: 'success', onClick: "showToast('success','Lưu dữ liệu thành công','Hồ sơ khách hàng #KH-892 đã được cập nhật.')" },
+          { label: '⚠️ Bật Toast Cảnh báo', cls: 'warning', onClick: "showToast('warning','Dung lượng đạt 92%','Vui lòng dọn dẹp tệp cũ hoặc nâng cấp gói.')" },
+          { label: '❌ Bật Toast Lỗi', cls: 'danger', onClick: "showToast('error','Mất kết nối máy chủ','Không thể gửi dữ liệu, vui lòng thử lại sau.')" }
+        ],
+        items: [
+          { part: 'p1', color: 'green', title: '1. Toast Thành công (Success)', desc: 'Màu xanh lá, xuất hiện góc màn hình sau khi Lưu/Gửi thành công và tự ẩn sau 3–5 giây.' },
+          { part: 'p2', color: 'amber', title: '2. Toast Cảnh báo (Warning)', desc: 'Màu vàng cam, nhắc nhở người dùng về giới hạn hoặc điều kiện cần lưu ý.' },
+          { part: 'p3', color: 'red', title: '3. Toast Lỗi (Error)', desc: 'Màu đỏ, báo thao tác thất bại hoặc mất kết nối kèm gợi ý xử lý.' },
+          { part: 'p4', color: '', title: '4. Inline Alert (Cảnh báo cố định)', desc: 'Gắn trực tiếp trong nội dung trang, không tự biến mất (dùng cho thông báo bảo trì, chính sách).' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg">
+            <text x="24" y="24" font-size="11" font-weight="700" fill="#64748b">TOAST NOTIFICATIONS (Tự ẩn sau 3–5s)</text>
+            <g class="hl-part" data-part="p1">
+              <rect x="24" y="36" width="412" height="58" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.8"/>
+              <rect x="24" y="36" width="6" height="58" rx="3" fill="#16a34a"/>
+              <circle cx="52" cy="65" r="12" fill="#dcfce7"/>
+              <text x="52" y="69" text-anchor="middle" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+              <text x="76" y="59" font-size="12.5" font-weight="700" fill="#0f172a">Lưu dữ liệu thành công</text>
+              <text x="76" y="77" font-size="11" fill="#64748b">Bản ghi khách hàng #KH-892 đã được cập nhật.</text>
+              <text x="416" y="61" font-size="14" fill="#94a3b8">×</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="24" y="106" width="412" height="58" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+              <rect x="24" y="106" width="6" height="58" rx="3" fill="#d97706"/>
+              <circle cx="52" cy="135" r="12" fill="#fef3c7"/>
+              <text x="52" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="#d97706">!</text>
+              <text x="76" y="129" font-size="12.5" font-weight="700" fill="#0f172a">Dung lượng lưu trữ đạt 92%</text>
+              <text x="76" y="147" font-size="11" fill="#64748b">Vui lòng dọn dẹp tệp cũ hoặc nâng cấp gói dịch vụ.</text>
+              <text x="416" y="131" font-size="14" fill="#94a3b8">×</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="24" y="176" width="412" height="58" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+              <rect x="24" y="176" width="6" height="58" rx="3" fill="#dc2626"/>
+              <circle cx="52" cy="205" r="12" fill="#fee2e2"/>
+              <text x="52" y="209" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">✕</text>
+              <text x="76" y="199" font-size="12.5" font-weight="700" fill="#0f172a">Không thể kết nối máy chủ</text>
+              <text x="76" y="217" font-size="11" fill="#64748b">Kiểm tra lại kết nối mạng và bấm Thử lại.</text>
+              <text x="416" y="201" font-size="14" fill="#94a3b8">×</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <text x="24" y="260" font-size="11" font-weight="700" fill="#64748b">INLINE ALERT (Cố định trong nội dung)</text>
+              <rect x="24" y="270" width="412" height="48" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+              <text x="40" y="299" font-size="12" font-weight="600" fill="#1e40af">ⓘ Hệ thống bảo trì định kỳ lúc 23:00 hôm nay.</text>
+              <text x="364" y="299" font-size="11.5" font-weight="700" fill="#2563eb" text-decoration="underline">Chi tiết</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'buttons-kpi',
+        group: 'Dữ liệu & Bảng',
+        icon: '📊',
+        navTitle: 'Buttons & Thẻ KPI (Dải màu)',
+        badge: 'Khối 7 • Dải màu KPI',
+        title: 'Phân Cấp Nút Bấm & Thẻ Chỉ Số KPI (Dải Màu)',
+        subtitle: 'Phân biệt rõ thẻ KPI có dải màu cạnh trên (Top Strip) và dải màu cạnh bên (Side Strip).',
+        caption: 'Bấm mục 3 và 4 bên trái để soi dải màu cạnh trên & cạnh bên của Thẻ KPI',
+        demos: [
+          { label: '⏳ Bấm thử Nút Loading (1.5s)', cls: 'primary', onClick: 'runLoadingBtnDemo(this)' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Phân cấp Nút bấm (Button Hierarchy)', desc: 'Primary (1 hành động chính duy nhất), Secondary (phụ trợ), Danger (cảnh báo xoá) và Ghost.' },
+          { part: 'p2', color: 'purple', title: '2. Trạng thái Loading & Disabled', desc: 'Vòng xoay Loading chống bấm đúp khi gọi API; Disabled làm mờ khi chưa đủ điều kiện bấm.' },
+          { part: 'p3', color: 'green', title: '3. Thẻ KPI – Dải màu cạnh trên (Top Strip)', desc: 'Dải màu dày 8px sát mép trên giúp phân loại nhóm chỉ số trên hàng ngang gọn gàng (VD: Xanh dương = Doanh thu).' },
+          { part: 'p4', color: 'red', title: '4. Thẻ KPI – Dải màu cạnh bên (Side Strip)', desc: 'Dải màu dày 8px sát cạnh trái tạo điểm nhấn thị giác mạnh theo chiều đọc trái → phải (VD: Đỏ = Cảnh báo).' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 470 335" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="clipKpiTop"><rect x="18" y="192" width="210" height="126" rx="12"/></clipPath>
+              <clipPath id="clipKpiSide"><rect x="242" y="192" width="210" height="126" rx="12"/></clipPath>
+            </defs>
+            <g class="hl-part" data-part="p1">
+              <rect x="14" y="10" width="442" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="26" y="30" font-size="10.5" font-weight="700" fill="#475569">1. PHÂN CẤP NÚT BẤM</text>
+              <rect x="26" y="40" width="110" height="34" rx="7" fill="#2563eb"/>
+              <text x="81" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">+ Tạo mới</text>
+              <rect x="146" y="40" width="104" height="34" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="198" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Xuất CSV</text>
+              <rect x="260" y="40" width="88" height="34" rx="7" fill="#fee2e2" stroke="#fca5a5"/>
+              <text x="304" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">Xoá mục</text>
+              <text x="402" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Xem thêm →</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="14" y="94" width="442" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+              <text x="26" y="114" font-size="10.5" font-weight="700" fill="#475569">2. TRẠNG THÁI LOADING &amp; DISABLED</text>
+              <rect x="26" y="122" width="154" height="34" rx="7" fill="#60a5fa"/>
+              <circle cx="52" cy="139" r="6.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="26 12"/>
+              <text x="108" y="143" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Đang xử lý...</text>
+              <rect x="194" y="122" width="124" height="34" rx="7" fill="#e2e8f0"/>
+              <text x="256" y="143" text-anchor="middle" font-size="11.5" font-weight="600" fill="#94a3b8">Disabled</text>
+            </g>
+            <text x="20" y="184" font-size="10.5" font-weight="700" fill="#64748b">3 &amp; 4. THẺ CHỈ SỐ KPI CÓ DẢI MÀU NHẤN</text>
+            <g class="hl-part" data-part="p3">
+              <rect x="18" y="192" width="210" height="126" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="18" y="192" width="210" height="8" fill="#2563eb" clip-path="url(#clipKpiTop)"/>
+              <rect x="114" y="208" width="104" height="18" rx="9" fill="#dbeafe"/>
+              <text x="166" y="220" text-anchor="middle" font-size="9" font-weight="700" fill="#1e40af">▲ Dải màu cạnh trên</text>
+              <text x="34" y="242" font-size="11.5" font-weight="600" fill="#64748b">Doanh thu tháng 12</text>
+              <text x="34" y="276" font-size="22" font-weight="800" fill="#0f172a">482.5M ₫</text>
+              <rect x="34" y="288" width="66" height="20" rx="10" fill="#dcfce7"/>
+              <text x="67" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">▲ +14.2%</text>
+              <text x="108" y="302" font-size="10" fill="#94a3b8">so với T11</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <rect x="242" y="192" width="210" height="126" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="242" y="192" width="8" height="126" fill="#dc2626" clip-path="url(#clipKpiSide)"/>
+              <rect x="336" y="206" width="104" height="18" rx="9" fill="#fee2e2"/>
+              <text x="388" y="218" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">◀ Dải màu cạnh bên</text>
+              <text x="262" y="242" font-size="11.5" font-weight="600" fill="#64748b">Đơn hàng quá hạn</text>
+              <text x="262" y="276" font-size="22" font-weight="800" fill="#0f172a">14 đơn</text>
+              <rect x="262" y="288" width="96" height="20" rx="10" fill="#fee2e2"/>
+              <text x="310" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">⚠ Cần xử lý ngay</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'table-anatomy',
+        group: 'Dữ liệu & Bảng',
+        icon: '📋',
+        navTitle: 'Cấu trúc Bảng dữ liệu',
+        badge: 'Khối 8 • Data Table',
+        title: 'Cấu Trúc Bảng: Tiêu Đề – Nội Dung – Chân Bảng',
+        subtitle: 'Thiết kế bảng dữ liệu dễ đọc, dễ quét thông tin và hỗ trợ tổng hợp nhanh.',
+        caption: 'Nhấn từng phần bên trái để làm sáng Đầu bảng, Thân bảng, Tổng kết và Phân trang',
+        items: [
+          { part: 'p1', color: '', title: '① Tiêu đề bảng (Table Header)', desc: 'Nền nổi nhẹ, có Checkbox chọn tất cả và biểu tượng sắp xếp (Sort ↑↓) trên từng cột.' },
+          { part: 'p2', color: 'green', title: '② Nội dung bảng (Table Body)', desc: 'Chữ căn trái, số tiền căn phải. Có trạng thái Selected/Hover, Status Pill và dấu ... khi tràn chữ.' },
+          { part: 'p3', color: 'purple', title: '③ Dòng tổng kết (Summary Row)', desc: 'Cố định ở cuối vùng dữ liệu giúp cộng dồn nhanh Tổng tiền / Tổng số lượng trên trang.' },
+          { part: 'p4', color: 'amber', title: '④ Chân bảng & Phân trang (Pagination)', desc: 'Hiển thị tổng số bản ghi, hộp chọn số dòng/trang (10/20/50) và các nút chuyển trang.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 470 340" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="14" width="442" height="312" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <g class="hl-part" data-part="p1">
+              <rect x="14" y="14" width="442" height="42" rx="10" fill="#dbeafe"/>
+              <rect x="14" y="46" width="442" height="10" fill="#dbeafe"/>
+              <line x1="14" y1="56" x2="456" y2="56" stroke="#60a5fa" stroke-width="1.5"/>
+              <rect x="28" y="28" width="14" height="14" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="54" y="39" font-size="11" font-weight="800" fill="#1e3a8a">MÃ ĐƠN ⇅</text>
+              <text x="144" y="39" font-size="11" font-weight="800" fill="#1e3a8a">KHÁCH HÀNG</text>
+              <text x="276" y="39" font-size="11" font-weight="800" fill="#1e3a8a">TRẠNG THÁI</text>
+              <text x="440" y="39" text-anchor="end" font-size="11" font-weight="800" fill="#1e3a8a">TỔNG TIỀN ↓</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="15" y="57" width="440" height="176" fill="#ffffff"/>
+              <rect x="28" y="72" width="14" height="14" rx="3" fill="#fff" stroke="#94a3b8"/>
+              <text x="54" y="83" font-size="11.5" font-weight="700" fill="#2563eb">#DH-01</text>
+              <text x="144" y="83" font-size="11.5" fill="#0f172a">Công ty Minh...</text>
+              <rect x="272" y="70" width="72" height="19" rx="9" fill="#dcfce7"/>
+              <text x="308" y="83" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Hoàn tất</text>
+              <text x="440" y="83" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">12.500.000</text>
+              <line x1="15" y1="100" x2="455" y2="100" stroke="#e2e8f0"/>
+              <rect x="15" y="101" width="440" height="44" fill="#eff6ff"/>
+              <rect x="28" y="116" width="14" height="14" rx="3" fill="#2563eb"/>
+              <text x="35" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">✓</text>
+              <text x="54" y="127" font-size="11.5" font-weight="700" fill="#2563eb">#DH-02</text>
+              <text x="144" y="127" font-size="11.5" font-weight="600" fill="#0f172a">Nguyễn Lan Anh</text>
+              <rect x="272" y="114" width="72" height="19" rx="9" fill="#fef3c7"/>
+              <text x="308" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">Chờ duyệt</text>
+              <text x="440" y="127" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">8.200.000</text>
+              <line x1="15" y1="145" x2="455" y2="145" stroke="#e2e8f0"/>
+              <rect x="28" y="160" width="14" height="14" rx="3" fill="#fff" stroke="#94a3b8"/>
+              <text x="54" y="171" font-size="11.5" font-weight="700" fill="#2563eb">#DH-03</text>
+              <text x="144" y="171" font-size="11.5" fill="#0f172a">Trần Quốc Bảo</text>
+              <rect x="272" y="158" width="72" height="19" rx="9" fill="#fee2e2"/>
+              <text x="308" y="171" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">Đã huỷ</text>
+              <text x="440" y="171" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">3.100.000</text>
+              <line x1="15" y1="189" x2="455" y2="189" stroke="#e2e8f0"/>
+              <rect x="28" y="204" width="14" height="14" rx="3" fill="#fff" stroke="#94a3b8"/>
+              <text x="54" y="215" font-size="11.5" font-weight="700" fill="#2563eb">#DH-04</text>
+              <text x="144" y="215" font-size="11.5" fill="#0f172a">Lê Thị Thuỳ</text>
+              <rect x="272" y="202" width="72" height="19" rx="9" fill="#dcfce7"/>
+              <text x="308" y="215" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Hoàn tất</text>
+              <text x="440" y="215" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">15.000.000</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="15" y="233" width="440" height="36" fill="#f3e8ff"/>
+              <line x1="14" y1="233" x2="456" y2="233" stroke="#a855f7" stroke-width="1.5"/>
+              <text x="54" y="255" font-size="11.5" font-weight="800" fill="#581c87">Tổng cộng (4 dòng trên trang):</text>
+              <text x="440" y="255" text-anchor="end" font-size="12" font-weight="800" fill="#581c87">38.800.000 ₫</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <rect x="15" y="269" width="440" height="56" rx="8" fill="#fffbeb"/>
+              <line x1="14" y1="269" x2="456" y2="269" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="28" y="301" font-size="11" font-weight="600" fill="#78350f">Hiển thị 1–10 / 248 mục</text>
+              <rect x="166" y="285" width="76" height="24" rx="5" fill="#ffffff" stroke="#d97706"/>
+              <text x="204" y="301" text-anchor="middle" font-size="10.5" fill="#78350f">10 / trang ▾</text>
+              <rect x="292" y="285" width="26" height="24" rx="5" fill="#fff" stroke="#cbd5e1"/>
+              <text x="305" y="301" text-anchor="middle" font-size="12" fill="#64748b">‹</text>
+              <rect x="322" y="285" width="26" height="24" rx="5" fill="#2563eb"/>
+              <text x="335" y="301" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text>
+              <rect x="352" y="285" width="26" height="24" rx="5" fill="#fff" stroke="#cbd5e1"/>
+              <text x="365" y="301" text-anchor="middle" font-size="11" fill="#334155">2</text>
+              <text x="390" y="301" text-anchor="middle" font-size="11" fill="#64748b">…</text>
+              <rect x="404" y="285" width="32" height="24" rx="5" fill="#fff" stroke="#cbd5e1"/>
+              <text x="420" y="301" text-anchor="middle" font-size="11" fill="#334155">25</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'table-scroll',
+        group: 'Dữ liệu & Bảng',
+        icon: '↔️',
+        navTitle: 'Thanh cuộn & Cột thao tác',
+        badge: 'Khối 9 • Scrolling & Actions',
+        title: 'Thanh Cuộn Dọc/Ngang & Cột Thao Tác (Sticky)',
+        subtitle: 'Xử lý bảng nhiều dòng, nhiều cột mượt mà không làm mất định hướng người dùng.',
+        caption: 'Soi riêng Sticky Header, Thanh cuộn dọc/ngang, Cột thao tác và Menu 3 chấm',
+        demos: [
+          { label: '👁 Bấm thử Xem chi tiết (Drawer)', cls: 'teal', onClick: 'openDemoDrawer()' },
+          { label: '✎ Bấm thử Sửa nhanh (Modal)', cls: 'primary', onClick: 'openDemoModal()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Sticky Header & Thanh cuộn dọc', desc: 'Ghim cứng hàng tiêu đề phía trên khi kéo thanh cuộn dọc bên phải để luôn rõ tên cột.' },
+          { part: 'p2', color: 'amber', title: '2. Sticky Left & Thanh cuộn ngang', desc: 'Đặt thanh cuộn ngang riêng trong khung bảng và ghim cố định cột Mã/Tên bên trái khi cuộn.' },
+          { part: 'p3', color: 'red', title: '3. Cột thao tác cố định bên phải', desc: 'Ghim cứng mép phải kèm đường viền/bóng ngăn cách; đặt sẵn 1–2 nút phổ biến (👁 Xem, ✎ Sửa).' },
+          { part: 'p4', color: 'purple', title: '4. Menu 3 chấm (⋮ Overflow Actions)', desc: 'Gom hành động ít dùng (Nhân bản, Xuất PDF) và hành động nguy hiểm (Xoá) để bảng gọn gàng.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 470 335" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="16" width="446" height="274" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+            <g font-size="10.5" fill="#334155">
+              <text x="114" y="80">Laptop Pro 16</text><text x="208" y="80">Điện tử</text><text x="296" y="80">45</text>
+              <line x1="13" y1="96" x2="444" y2="96" stroke="#e2e8f0"/>
+              <rect x="102" y="97" width="246" height="42" fill="#eff6ff"/>
+              <text x="114" y="122">Bàn phím cơ</text><text x="208" y="122">Phụ kiện</text><text x="296" y="122">120</text>
+              <line x1="13" y1="139" x2="444" y2="139" stroke="#e2e8f0"/>
+              <text x="114" y="164">Màn hình 4K</text><text x="208" y="164">Điện tử</text><text x="296" y="164">18</text>
+              <line x1="13" y1="181" x2="444" y2="181" stroke="#e2e8f0"/>
+              <text x="114" y="206">Chuột không...</text><text x="208" y="206">Phụ kiện</text><text x="296" y="206">84</text>
+              <line x1="13" y1="223" x2="444" y2="223" stroke="#e2e8f0"/>
+              <text x="114" y="248">Tai nghe ANC</text><text x="208" y="248">Âm thanh</text><text x="296" y="248">32</text>
+            </g>
+            <g class="hl-part" data-part="p1">
+              <rect x="12" y="16" width="446" height="38" rx="10" fill="#1e3a8a"/>
+              <rect x="12" y="42" width="446" height="12" fill="#1e3a8a"/>
+              <text x="22" y="39" font-size="10" font-weight="700" fill="#bfdbfe">📌 MÃ</text>
+              <text x="114" y="39" font-size="10" font-weight="700" fill="#ffffff">SẢN PHẨM</text>
+              <text x="208" y="39" font-size="10" font-weight="700" fill="#ffffff">DANH MỤC</text>
+              <text x="284" y="39" font-size="10" font-weight="700" fill="#ffffff">TỒN KHO</text>
+              <text x="396" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="#fecaca">📌 THAO TÁC</text>
+              <rect x="444" y="54" width="14" height="220" fill="#dbeafe"/>
+              <rect x="447" y="64" width="8" height="88" rx="4" fill="#2563eb"/>
+              <rect x="12" y="300" width="142" height="24" rx="6" fill="#dbeafe"/>
+              <text x="83" y="316" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">↕ Cuộn dọc + Sticky Head</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="13" y="54" width="88" height="220" fill="#fffbeb"/>
+              <line x1="101" y1="54" x2="101" y2="274" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="24" y="80" font-size="10.5" font-weight="700" fill="#b45309">#SP-101</text>
+              <text x="24" y="122" font-size="10.5" font-weight="700" fill="#b45309">#SP-102</text>
+              <text x="24" y="164" font-size="10.5" font-weight="700" fill="#b45309">#SP-103</text>
+              <text x="24" y="206" font-size="10.5" font-weight="700" fill="#b45309">#SP-104</text>
+              <text x="24" y="248" font-size="10.5" font-weight="700" fill="#b45309">#SP-105</text>
+              <rect x="12" y="274" width="432" height="16" rx="4" fill="#fef3c7"/>
+              <rect x="108" y="277" width="136" height="10" rx="5" fill="#d97706"/>
+              <rect x="162" y="300" width="146" height="24" rx="6" fill="#fef3c7"/>
+              <text x="235" y="316" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">↔ Cuộn ngang + Ghim trái</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="348" y="54" width="96" height="220" fill="#fff5f5"/>
+              <line x1="348" y1="54" x2="348" y2="274" stroke="#ef4444" stroke-width="2.5"/>
+              <rect x="358" y="65" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="370" y="80" text-anchor="middle" font-size="11">👁</text>
+              <rect x="386" y="65" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="398" y="80" text-anchor="middle" font-size="11">✎</text>
+              <rect x="414" y="65" width="22" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="425" y="80" text-anchor="middle" font-size="12" font-weight="700">⋮</text>
+              <rect x="358" y="107" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="370" y="122" text-anchor="middle" font-size="11">👁</text>
+              <rect x="386" y="107" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="398" y="122" text-anchor="middle" font-size="11">✎</text>
+              <rect x="358" y="232" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="370" y="247" text-anchor="middle" font-size="11">👁</text>
+              <rect x="386" y="232" width="24" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="398" y="247" text-anchor="middle" font-size="11">✎</text>
+              <rect x="414" y="232" width="22" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="425" y="247" text-anchor="middle" font-size="12" font-weight="700">⋮</text>
+              <rect x="316" y="300" width="142" height="24" rx="6" fill="#fee2e2"/>
+              <text x="387" y="316" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">📌 Cột thao tác ghim phải</text>
+            </g>
+            <g class="hl-part" data-part="p4">
+              <rect x="414" y="107" width="22" height="22" rx="5" fill="#7c3aed"/>
+              <text x="425" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">⋮</text>
+              <rect x="316" y="133" width="120" height="88" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+              <text x="328" y="154" font-size="10.5" fill="#334155">📄 Nhân bản</text>
+              <text x="328" y="177" font-size="10.5" fill="#334155">⬇ Xuất PDF</text>
+              <line x1="324" y1="189" x2="428" y2="189" stroke="#e2e8f0"/>
+              <text x="328" y="209" font-size="10.5" font-weight="700" fill="#dc2626">🗑 Xoá mục</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'filter-bulk',
+        group: 'Trải nghiệm nâng cao',
+        icon: '🎛️',
+        navTitle: 'Bộ lọc & Thao tác loạt',
+        badge: 'Khối 10 • Productivity',
+        title: 'Thanh Công Cụ, Bộ Lọc & Thao Tác Hàng Loạt',
+        subtitle: 'Tăng tốc tìm kiếm và xử lý hàng chục bản ghi chỉ với vài cú nhấp chuột.',
+        caption: 'Soi riêng Toolbar, Active Filter Chips hoặc bấm thử Bulk Action Bar nổi ở cuối màn hình',
+        demos: [
+          { label: '⚡ Bật thử Bulk Action Bar thật (3 dòng)', cls: 'purple', onClick: 'openBulkBar()' }
+        ],
+        items: [
+          { part: 'p1', color: 'teal', title: '1. Thanh công cụ bảng (Table Toolbar)', desc: 'Gồm ô tìm kiếm tức thì, nút mở Bộ lọc nâng cao, Tuỳ chỉnh ẩn/hiện cột và nút + Thêm mới.' },
+          { part: 'p2', color: '', title: '2. Thẻ điều kiện lọc (Active Filter Chips)', desc: 'Hiển thị các bộ lọc đang bật kèm nút × gỡ nhanh từng thẻ và nút Xoá tất cả bộ lọc.' },
+          { part: 'p3', color: 'purple', title: '3. Thanh thao tác hàng loạt (Bulk Action)', desc: 'Nổi lên khi người dùng chọn ≥2 dòng: cho phép Duyệt, Xuất Excel hoặc Xoá đồng loạt.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 325" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="14" width="432" height="296" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+            <g class="hl-part" data-part="p1">
+              <rect x="22" y="22" width="416" height="66" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+              <text x="32" y="39" font-size="10" font-weight="700" fill="#0f766e">1. TABLE TOOLBAR</text>
+              <rect x="32" y="48" width="176" height="32" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="44" y="68" font-size="11" fill="#94a3b8">🔍 Tìm theo mã, tên...</text>
+              <rect x="216" y="48" width="84" height="32" rx="7" fill="#fff" stroke="#0d9488"/>
+              <text x="258" y="68" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">⚙ Bộ lọc (2)</text>
+              <rect x="308" y="48" width="52" height="32" rx="7" fill="#fff" stroke="#cbd5e1"/>
+              <text x="334" y="68" text-anchor="middle" font-size="11" fill="#334155">▤ Cột</text>
+              <rect x="368" y="48" width="62" height="32" rx="7" fill="#2563eb"/>
+              <text x="399" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">+ Thêm</text>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="22" y="96" width="416" height="56" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="32" y="112" font-size="10" font-weight="700" fill="#1d4ed8">2. ACTIVE FILTER CHIPS</text>
+              <rect x="32" y="119" width="146" height="24" rx="12" fill="#2563eb"/>
+              <text x="44" y="135" font-size="10.5" font-weight="600" fill="#ffffff">Trạng thái: Chờ duyệt  ×</text>
+              <rect x="186" y="119" width="114" height="24" rx="12" fill="#2563eb"/>
+              <text x="198" y="135" font-size="10.5" font-weight="600" fill="#ffffff">Tháng 12/2026  ×</text>
+              <text x="314" y="135" font-size="10.5" font-weight="700" fill="#dc2626" text-decoration="underline">Xoá bộ lọc</text>
+            </g>
+            <rect x="28" y="166" width="404" height="24" rx="5" fill="#f1f5f9"/>
+            <rect x="38" y="171" width="14" height="14" rx="3" fill="#2563eb"/>
+            <text x="45" y="182" text-anchor="middle" font-size="10" fill="#fff">✓</text>
+            <rect x="64" y="174" width="130" height="8" rx="3" fill="#94a3b8"/>
+            <rect x="28" y="196" width="404" height="24" rx="5" fill="#f1f5f9"/>
+            <rect x="38" y="201" width="14" height="14" rx="3" fill="#2563eb"/>
+            <text x="45" y="212" text-anchor="middle" font-size="10" fill="#fff">✓</text>
+            <rect x="64" y="204" width="155" height="8" rx="3" fill="#94a3b8"/>
+            <g class="hl-part" data-part="p3">
+              <text x="28" y="242" font-size="10" font-weight="700" fill="#7c3aed">3. BULK ACTION BAR (NỔI KHI CHỌN NHIỀU DÒNG)</text>
+              <rect x="24" y="250" width="412" height="48" rx="10" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+              <rect x="38" y="263" width="84" height="22" rx="11" fill="#7c3aed"/>
+              <text x="80" y="278" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Đã chọn 3</text>
+              <text x="142" y="278" font-size="11" font-weight="600" fill="#e2e8f0">✓ Duyệt tất cả</text>
+              <text x="242" y="278" font-size="11" font-weight="600" fill="#e2e8f0">⬇ Xuất Excel</text>
+              <rect x="342" y="261" width="80" height="26" rx="6" fill="#dc2626"/>
+              <text x="382" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">🗑 Xoá (3)</text>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'ui-states',
+        group: 'Trải nghiệm nâng cao',
+        icon: '✨',
+        navTitle: 'Skeleton, Empty & Tooltip',
+        badge: 'Khối 11 • UI States',
+        title: 'Các Trạng Thái Hệ Thống & Tooltip',
+        subtitle: 'Hoàn thiện những "khoảng trống" trải nghiệm khi đang tải, chưa có dữ liệu hoặc cần chú thích.',
+        caption: 'Bấm từng mục để soi chi tiết hoặc chạy thử hiệu ứng Skeleton Loading thật',
+        demos: [
+          { label: '🦴 Chạy thử Skeleton Loading (1.6s)', cls: 'primary', onClick: 'runSkeletonDemo()' }
+        ],
+        items: [
+          { part: 'p1', color: '', title: '1. Skeleton Loading (Khung chờ tải)', desc: 'Hiển thị khung xám lấp lánh mô phỏng cấu trúc thẻ/bảng khi chờ API, giảm cảm giác đứng hình.' },
+          { part: 'p2', color: 'teal', title: '2. Empty State (Trạng thái dữ liệu trống)', desc: 'Khi chưa có bản ghi: hiện biểu tượng minh hoạ + lời giải thích ngắn + nút CTA tạo mới.' },
+          { part: 'p3', color: 'amber', title: '3. Tooltip cho Icon & Chữ bị cắt (...)', desc: 'Bong bóng chú thích nhỏ hiện khi rê chuột lên nút Icon hoặc nội dung bị rút gọn trong bảng.' }
+        ],
+        svg: `
+          <svg class="interactive-svg" viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg">
+            <g class="hl-part" data-part="p1">
+              <rect x="14" y="12" width="208" height="162" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+              <text x="26" y="34" font-size="10.5" font-weight="700" fill="#2563eb">1. SKELETON LOADING</text>
+              <circle cx="40" cy="64" r="14" fill="#e2e8f0"/>
+              <rect x="64" y="54" width="104" height="10" rx="5" fill="#e2e8f0"/>
+              <rect x="64" y="70" width="72" height="8" rx="4" fill="#f1f5f9"/>
+              <rect x="26" y="94" width="182" height="14" rx="5" fill="#e2e8f0"/>
+              <rect x="26" y="116" width="182" height="14" rx="5" fill="#f1f5f9"/>
+              <rect x="26" y="138" width="140" height="14" rx="5" fill="#e2e8f0"/>
+            </g>
+            <g class="hl-part" data-part="p2">
+              <rect x="236" y="12" width="210" height="162" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.8"/>
+              <text x="248" y="34" font-size="10.5" font-weight="700" fill="#0f766e">2. EMPTY STATE</text>
+              <circle cx="341" cy="74" r="22" fill="#f0fdfa" stroke="#99f6e4" stroke-dasharray="4 3"/>
+              <text x="341" y="80" text-anchor="middle" font-size="18">📭</text>
+              <text x="341" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Chưa có đơn hàng nào</text>
+              <text x="341" y="129" text-anchor="middle" font-size="9.5" fill="#64748b">Bắt đầu tạo đơn đầu tiên ngay</text>
+              <rect x="292" y="140" width="98" height="24" rx="6" fill="#0d9488"/>
+              <text x="341" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">+ Tạo đơn mới</text>
+            </g>
+            <g class="hl-part" data-part="p3">
+              <rect x="14" y="188" width="432" height="128" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+              <text x="28" y="210" font-size="10.5" font-weight="700" fill="#b45309">3. TOOLTIP CHO ICON &amp; CHỮ BỊ RÚT GỌN</text>
+              <rect x="34" y="226" width="116" height="28" rx="6" fill="#0f172a"/>
+              <polygon points="87,254 97,254 92,262" fill="#0f172a"/>
+              <text x="92" y="244" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Chỉnh sửa bản ghi</text>
+              <rect x="78" y="266" width="28" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="92" y="285" text-anchor="middle" font-size="13">✎</text>
+              <rect x="194" y="224" width="236" height="30" rx="6" fill="#0f172a"/>
+              <polygon points="274,254 284,254 279,262" fill="#0f172a"/>
+              <text x="312" y="243" text-anchor="middle" font-size="10" fill="#f8fafc">Công ty TNHH Thương mại &amp; Dịch vụ Minh Phát</text>
+              <rect x="194" y="266" width="178" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="206" y="284" font-size="11" fill="#334155">Công ty TNHH Thương...</text>
+            </g>
+          </svg>`
+      }
+    ];
+
+    let currentTopicIndex = 0;
+    let activePartId = null;
+
+    /* ================= THEME (DARK / LIGHT) ================= */
+    function initTheme() {
+      const saved = localStorage.getItem('ui-guide-theme') || 'light';
+      applyTheme(saved);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('ui-guide-theme', theme);
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme');
+      applyTheme(curr === 'dark' ? 'light' : 'dark');
+    }
+
+    /* ================= SIDEBAR & TOPICS ================= */
+    function renderSidebar(filterText = '') {
+      const nav = document.getElementById('sidebarNav');
+      const query = filterText.trim().toLowerCase();
+      nav.innerHTML = '';
+
+      const groups = [...new Set(TOPICS.map(t => t.group))];
+      groups.forEach(groupName => {
+        const items = TOPICS.map((t, idx) => ({ ...t, idx })).filter(t => {
+          if (t.group !== groupName) return false;
+          if (!query) return true;
+          const inTitle = t.navTitle.toLowerCase().includes(query) || t.title.toLowerCase().includes(query);
+          const inItems = t.items.some(i => i.title.toLowerCase().includes(query) || i.desc.toLowerCase().includes(query));
+          return inTitle || inItems;
+        });
+        if (!items.length) return;
+
+        const gEl = document.createElement('div');
+        gEl.className = 'sb-group-title';
+        gEl.textContent = groupName;
+        nav.appendChild(gEl);
+
+        items.forEach(t => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'nav-item' + (t.idx === currentTopicIndex ? ' active' : '');
+          itemEl.onclick = () => loadTopic(t.idx);
+          itemEl.title = t.navTitle;
+          itemEl.innerHTML = `
+            <span class="nav-icon">${t.icon}</span>
+            <span class="nav-label">${t.navTitle}</span>
+            <span class="nav-badge">${t.items.length}</span>
+          `;
+          nav.appendChild(itemEl);
+        });
+      });
+    }
+
+    function loadTopic(index) {
+      currentTopicIndex = (index + TOPICS.length) % TOPICS.length;
+      activePartId = null;
+      const topic = TOPICS[currentTopicIndex];
+
+      document.getElementById('breadcrumb').innerHTML = `UI Guide / ${topic.group} / <strong>${topic.navTitle}</strong>`;
+      document.getElementById('topicBadge').textContent = topic.badge;
+      document.getElementById('topicTitle').textContent = topic.title;
+      document.getElementById('topicSubtitle').textContent = topic.subtitle;
+      document.getElementById('itemCount').textContent = `${topic.items.length} mục`;
+      document.getElementById('visualCaption').textContent = topic.caption;
+
+      // Render left cards
+      const cardsContainer = document.getElementById('cardsContainer');
+      cardsContainer.innerHTML = '';
+      topic.items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `guide-card ${item.color || ''}`;
+        card.dataset.part = item.part;
+        card.innerHTML = `<h3>${item.title}</h3><p>${item.desc}</p>`;
+        card.onclick = () => toggleHighlight(item.part);
+        cardsContainer.appendChild(card);
+      });
+
+      // Render SVG + Skeleton overlay container
+      const svgCanvas = document.getElementById('svgCanvas');
+      svgCanvas.innerHTML = topic.svg + `
+        <div class="skeleton-overlay" id="skelOverlay">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="skel-bar" style="width:46px; height:46px; border-radius:50%;"></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <div class="skel-bar" style="width:55%; height:16px;"></div>
+              <div class="skel-bar" style="width:35%; height:12px;"></div>
+            </div>
+          </div>
+          <div class="skel-bar" style="width:100%; height:44px;"></div>
+          <div class="skel-bar" style="width:100%; height:44px;"></div>
+          <div class="skel-bar" style="width:82%; height:44px;"></div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:auto;">⏳ Đang mô phỏng Skeleton Loading khi chờ dữ liệu API...</div>
+        </div>
+      `;
+
+      const svgEl = svgCanvas.querySelector('svg');
+      svgEl.addEventListener('click', (e) => {
+        const partGroup = e.target.closest('.hl-part');
+        if (partGroup) toggleHighlight(partGroup.dataset.part);
+        else clearHighlight();
+      });
+
+      // Render Live Demo Bar
+      const demoBar = document.getElementById('demoBar');
+      const demoBtns = document.getElementById('demoButtons');
+      if (topic.demos && topic.demos.length) {
+        demoBar.style.display = 'flex';
+        demoBtns.innerHTML = topic.demos.map(d =>
+          `<button class="btn ${d.cls || ''}" onclick="${d.onClick}">${d.label}</button>`
+        ).join('');
+      } else {
+        demoBar.style.display = 'none';
+      }
+
+      updateHighlightUI();
+      renderSidebar(document.getElementById('searchInput').value);
+    }
+
+    /* ================= HIGHLIGHT LOGIC ================= */
+    function toggleHighlight(partId) {
+      activePartId = (activePartId === partId) ? null : partId;
+      updateHighlightUI();
+    }
+
+    function clearHighlight() {
+      activePartId = null;
+      updateHighlightUI();
+    }
+
+    function updateHighlightUI() {
+      const topic = TOPICS[currentTopicIndex];
+      const cards = document.querySelectorAll('#cardsContainer .guide-card');
+      const svgEl = document.querySelector('#svgCanvas svg');
+      const parts = svgEl ? svgEl.querySelectorAll('.hl-part') : [];
+      const statusEl = document.getElementById('stageStatus');
+      const statusText = document.getElementById('stageStatusText');
+      const resetBtn = document.getElementById('resetBtn');
+
+      cards.forEach(c => c.classList.toggle('active', c.dataset.part === activePartId));
+
+      if (activePartId && svgEl) {
+        svgEl.classList.add('has-focus');
+        parts.forEach(p => p.classList.toggle('is-lit', p.dataset.part === activePartId));
+        const activeItem = topic.items.find(i => i.part === activePartId);
+        statusEl.classList.add('lit');
+        statusText.textContent = `Đang làm sáng: ${activeItem ? activeItem.title : ''}`;
+        resetBtn.style.display = 'inline-flex';
+      } else if (svgEl) {
+        svgEl.classList.remove('has-focus');
+        parts.forEach(p => p.classList.remove('is-lit'));
+        statusEl.classList.remove('lit');
+        statusText.textContent = 'Đang xem toàn cảnh (nhấn mục bên trái hoặc trực tiếp lên hình)';
+        resetBtn.style.display = 'none';
+      }
+    }
+
+    /* ================= LIVE INTERACTIVE DEMOS ================= */
+    function showToast(type, title, message) {
+      const container = document.getElementById('toastContainer');
+      const icons = { success: '✅', warning: '⚠️', error: '❌' };
+      const el = document.createElement('div');
+      el.className = `live-toast ${type}`;
+      el.innerHTML = `
+        <span class="live-toast-icon">${icons[type] || 'ℹ️'}</span>
+        <div class="live-toast-body">
+          <strong>${title}</strong>
+          <span>${message}</span>
+        </div>
+        <button class="live-toast-close" onclick="this.parentElement.remove()">×</button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 3800);
+    }
+
+    function openDemoModal() {
+      document.getElementById('demoModalBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('modalTaskName').focus(), 50);
+    }
+    function closeDemoModal() {
+      document.getElementById('demoModalBackdrop').classList.remove('open');
+    }
+    function submitDemoModal(e) {
+      e.preventDefault();
+      const val = document.getElementById('modalTaskName').value.trim();
+      closeDemoModal();
+      document.getElementById('modalTaskName').value = '';
+      showToast('success', 'Đã tạo công việc mới!', `"${val}" đã được thêm vào danh sách.`);
+    }
+
+    function openDemoDrawer() {
+      document.getElementById('demoDrawerBackdrop').classList.add('open');
+    }
+    function closeDemoDrawer() {
+      document.getElementById('demoDrawerBackdrop').classList.remove('open');
+    }
+
+    function openBulkBar() {
+      document.getElementById('demoBulkBar').classList.add('open');
+    }
+    function closeBulkBar() {
+      document.getElementById('demoBulkBar').classList.remove('open');
+    }
+
+    function runLoadingBtnDemo(btn) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span> Đang xử lý API...';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        showToast('success', 'Xử lý hoàn tất!', 'Nút bấm đã khôi phục trạng thái sẵn sàng sau khi xong tác vụ.');
+      }, 1500);
+    }
+
+    function runSkeletonDemo() {
+      const overlay = document.getElementById('skelOverlay');
+      if (!overlay) return;
+      overlay.classList.add('show');
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        showToast('success', 'Đã tải xong dữ liệu!', 'Skeleton Loading tự động biến mất khi API trả kết quả.');
+      }, 1600);
+    }
+
+    /* ================= NAVIGATION & SHORTCUTS ================= */
+    function nextTopic() { loadTopic(currentTopicIndex + 1); }
+    function prevTopic() { loadTopic(currentTopicIndex - 1); }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+    function filterNav(val) { renderSidebar(val); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDemoModal();
+        closeDemoDrawer();
+        closeBulkBar();
+        clearHighlight();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const items = TOPICS[currentTopicIndex].items;
+      if (e.key === 'ArrowRight') nextTopic();
+      if (e.key === 'ArrowLeft') prevTopic();
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const idx = items.findIndex(i => i.part === activePartId);
+        activePartId = items[(idx + 1) % items.length].part;
+        updateHighlightUI();
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const idx = items.findIndex(i => i.part === activePartId);
+        activePartId = items[idx <= 0 ? items.length - 1 : idx - 1].part;
+        updateHighlightUI();
+      }
+    });
+
+    initTheme();
+    loadTopic(0);
+  </script>
+</body>
+</html>
